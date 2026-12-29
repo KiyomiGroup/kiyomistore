@@ -2,12 +2,7 @@
 // Secret key lives in Supabase Edge Function, never in this file.
 
 // ─── Config ───────────────────────────────────────────────────
-var PAYSTACK_PUBLIC_KEY = 'pk_live_a5f0f030c3f7482268e7d5d6ffbb852774f89b4b';
 var WLK_WHATSAPP        = '447424985544';
-// SUPABASE_URL and SUPABASE_ANON_KEY are already declared in supabase.js
-
-var PAYSTACK_INIT_URL = SUPABASE_URL + '/functions/v1/paystack-init';
-
 var selectedPayment = 'paystack';
 
 // ─── UI helpers ───────────────────────────────────────────────
@@ -122,14 +117,10 @@ function _doWhatsApp(data) {
   saveCustomerDetails(data);
   saveOrderToHistory(orderId, cart, total, data, 'WhatsApp');
 
-  try {
-    WLKSupabase.saveOrder({
-      order_id: orderId, products: cart, total_price: total,
-      payment_method: 'WhatsApp', status: 'pending',
-      customer_name: data.name, customer_email: data.email,
-      customer_phone: data.phone, delivery_address: data.address
-    });
-  } catch(e) { console.warn('Supabase:', e); }
+  wlkApi({
+    action: 'whatsapp', orderId: orderId, items: cart,
+    name: data.name, email: data.email, phone: data.phone, address: data.address
+  }).catch(function(e) { console.warn('Order save:', e); });
 
   var lines = cart.map(function(i) {
     return '  \u2022 ' + i.name + ' \xd7' + i.qty + ' = ' + WLKCart.formatPrice(i.price * i.qty);
@@ -154,8 +145,6 @@ function _doPaystack(data) {
   var cart        = WLKCart.getCart();
   var total       = WLKCart.getTotal();
   var orderId     = generateOrderId();
-  var callbackUrl = new URL('delivery.html?order=' + orderId, window.location.href).href;
-
   saveCustomerDetails(data);
   saveOrderToHistory(orderId, cart, total, data, 'Paystack');
 
@@ -166,23 +155,10 @@ function _doPaystack(data) {
     phone: data.phone, address: data.address
   }));
 
-  fetch(PAYSTACK_INIT_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-    },
-    body: JSON.stringify({
-      email:       data.email,
-      amount:      total,
-      orderId:     orderId,
-      name:        data.name,
-      phone:       data.phone,
-      address:     data.address,
-      callbackUrl: callbackUrl
-    })
+  wlkApi({
+    action: 'init', orderId: orderId, items: cart,
+    name: data.name, email: data.email, phone: data.phone, address: data.address
   })
-  .then(function(res) { return res.json(); })
   .then(function(result) {
     if (result.status && result.authorization_url) {
       window.location.href = result.authorization_url;
@@ -192,47 +168,10 @@ function _doPaystack(data) {
     }
   })
   .catch(function(err) {
-    console.error('Paystack edge function error:', err);
-    // Fall back to inline popup using the public key
-    _doPaystackPopupFallback(data, cart, total, orderId);
-  });
-}
-
-// ─── Paystack popup fallback (if edge function unreachable) ──
-
-function _doPaystackPopupFallback(data, cart, total, orderId) {
-  if (typeof PaystackPop === 'undefined') {
-    showToast('Payment unavailable. Please use WhatsApp checkout.');
+    console.error('Payment start error:', err);
+    showToast('Could not start payment. Please try again or use WhatsApp.');
     resetBtn();
-    return;
-  }
-
-  var handler = PaystackPop.setup({
-    key:      PAYSTACK_PUBLIC_KEY,
-    email:    data.email,
-    amount:   total * 100,
-    currency: 'NGN',
-    ref:      orderId,
-    label:    data.name,
-    metadata: {
-      custom_fields: [
-        { display_name: 'Customer Name',   variable_name: 'customer_name', value: data.name    },
-        { display_name: 'Phone',           variable_name: 'phone',         value: data.phone   },
-        { display_name: 'Address',         variable_name: 'address',       value: data.address }
-      ]
-    },
-    callback: function(response) {
-      sessionStorage.setItem('wlk_paystack_ref', response.reference);
-      WLKCart.clearCart();
-      window.location.href = 'delivery.html?order=' + orderId;
-    },
-    onClose: function() {
-      showToast('Payment cancelled.');
-      resetBtn();
-    }
   });
-
-  handler.openIframe();
 }
 
 // ─── Customer memory (no login needed) ───────────────────────

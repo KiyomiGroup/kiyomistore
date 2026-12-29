@@ -24,6 +24,7 @@ create table if not exists orders (
   delivery_zone text,
   customer_name text,
   customer_phone text,
+  customer_email text,
   delivery_address text,
   created_at timestamp with time zone default now()
 );
@@ -43,14 +44,4 @@ alter table orders enable row level security;
 alter table cart enable row level security;
 alter table users enable row level security;
 
--- Allow anonymous inserts for orders (guest checkout)
-create policy "Allow anon insert orders" on orders
-  for insert to anon with check (true);
-
--- Allow reading own orders (by order_id - for status page)
-create policy "Allow anon read by order_id" on orders
-  for select to anon using (true);
-
--- Allow updating delivery zone
-create policy "Allow anon update delivery" on orders
-  for update to anon using (true);
+-- No public policies: only the edge function (service key) reads or writes orders.
