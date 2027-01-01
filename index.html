@@ -1,25 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kiyomistore — Event Tickets</title>
-  <link rel="icon" type="image/png" href="favicon-32.png">
-  <script>if (location.hash === '#products') location.replace('wlk/#products');</script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-           padding: 24px; text-align: center; background: #0b0b0f; color: #f4f4f5;
-           font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    h1 { font-size: clamp(32px, 8vw, 56px); line-height: 1.1; margin-bottom: 16px; }
-    p { color: #a1a1aa; max-width: 420px; line-height: 1.6; }
-    a { display: inline-block; margin-top: 32px; padding: 14px 24px; border: 1px solid #3f3f46;
-        border-radius: 6px; color: #f4f4f5; text-decoration: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffb800">
+<title>Kiyomistore — Event Tickets</title>
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="preload" as="image" href="assets/city.webp">
+<link rel="preload" as="image" href="assets/bus.webp?v=2">
+<link rel="preload" as="image" href="assets/door.webp">
+<script>if (location.hash === '#products') location.replace('wlk/#products');</script>
+<link rel="stylesheet" href="assets/intro.css?v=2">
 </head>
 <body>
+<main class="page">
   <h1>Event tickets<br>are coming soon.</h1>
-  <p>Kiyomistore is getting ready to sell tickets for events.</p>
+  <p>Get ready for events hosted by StreetTasker Entertainment.</p>
   <a href="wlk/">Shop WLK — Weight Loss by Kiyomi →</a>
+</main>
+
+<button id="intro" type="button" aria-label="Board the bus to enter the site">
+  <span class="bg"></span>
+  <span class="brand"><small>NEXT STOP</small><img class="logo" src="assets/logo.webp" alt="StreetTasker" width="900" height="145"><small>ENTERTAINMENT</small></span>
+  <span class="shadow"></span>
+  <span class="arrive"><span class="hover">
+    <i class="jet j1"></i><i class="jet j2"></i><i class="jet j3"></i>
+    <img class="bus" src="assets/bus.webp?v=2" alt="" width="1316" height="880">
+    <img class="door" src="assets/door.webp" alt="" width="142" height="296">
+  </span></span>
+  <span class="tap">Tap to board</span>
+</button>
+<script src="assets/intro.js?v=2"></script>
 </body>
 </html>
