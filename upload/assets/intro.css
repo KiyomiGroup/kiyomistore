@@ -1,0 +1,57 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0b0b0f; color: #f4f4f5; }
+
+/* the page behind the intro */
+.page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.page h1 { font-size: clamp(32px, 8vw, 56px); line-height: 1.1; margin-bottom: 16px; }
+.page p { color: #a1a1aa; max-width: 420px; line-height: 1.6; }
+.page a { margin-top: 32px; padding: 14px 24px; border: 1px solid #3f3f46; border-radius: 6px; color: inherit; text-decoration: none; }
+
+/* intro. --h and --top size the portrait background and keep the landing circle (72% down it) on screen */
+#intro {
+  --vh: 100vh;
+  --h: max(var(--vh), 216.67vw);
+  --top: clamp(var(--vh) - var(--h), var(--vh) * .82 - var(--h) * .72, 0px);
+  --pad: calc(var(--top) + var(--h) * .72);
+  --bus: min(96vw, var(--vh) * .72, 760px);
+  position: fixed; inset: 0; width: 100%; height: var(--vh); overflow: hidden; border: 0; background: #ffb800; cursor: pointer; font: inherit;
+}
+@supports (height: 100dvh) { #intro { --vh: 100dvh; } }
+#intro span, #intro i, #intro img { position: absolute; display: block; font-style: normal; }
+.bg { left: 50%; top: var(--top); width: calc(var(--h) * .46153); height: var(--h); transform: translateX(-50%); background: url(city.webp) center / cover; }
+#intro .brand { left: 50%; top: max(20px, 5%); transform: translateX(-50%); width: min(86vw, 440px); background: #111; color: #fff; padding: 14px 22px; border-radius: 16px; box-shadow: 0 10px 30px #0006; }
+#intro .brand small { display: block; position: static; font-size: 12px; font-weight: 700; letter-spacing: .5em; text-indent: .5em; text-align: center; }
+#intro .brand .logo { position: static; width: 100%; height: auto; margin: 7px 0; }
+
+.arrive { left: calc(50% - var(--bus) / 2); top: calc(var(--pad) - var(--bus) * .76); width: var(--bus); aspect-ratio: 1316 / 880; transform-origin: 30% 52%; }
+#intro .hover { inset: 0; }
+.ready .arrive { animation: arrive 3.2s cubic-bezier(.25, .6, .3, 1) both; }
+#intro:not(.ready) .arrive { visibility: hidden; }
+@keyframes arrive { from { transform: translate(-120vw, -12vh) rotate(-7deg) scale(.6); } }
+.hover { animation: bob 2.2s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-14px) rotate(.6deg); } }
+.hover .bus { width: 100%; height: 100%; }
+.hover .door { left: 24.164%; top: 35.114%; width: 10.79%; height: auto; transition: transform .9s cubic-bezier(.45, 0, .25, 1); }
+.jet { width: 20%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, #7fe3ffee, #17a8ff55 55%, transparent); animation: jet .18s ease-in-out infinite alternate; }
+.j1 { left: -6%; top: 81%; } .j2 { left: 44%; top: 92%; } .j3 { left: 83%; top: 91%; }
+@keyframes jet { to { opacity: .55; transform: scaleY(1.35); } }
+.shadow { left: calc(50% - var(--bus) * .42); top: calc(var(--pad) - var(--bus) * .03); width: calc(var(--bus) * .84); height: calc(var(--bus) * .13); border-radius: 50%; background: radial-gradient(closest-side, #000c, transparent); animation: shade 2.2s ease-in-out infinite alternate; }
+@keyframes shade { to { transform: scale(.9); opacity: .7; } }
+
+#intro:not(.landed) .tap { visibility: hidden; }
+.tap { left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 13px 28px; border-radius: 99px; background: #ffc400; color: #111; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: 13px; white-space: nowrap; animation: glow 1.2s ease-in-out infinite alternate; }
+@keyframes glow { from { box-shadow: 0 0 0 0 #ffc40088; } to { box-shadow: 0 0 24px 8px #ffc40088; } }
+
+/* tap: door slides open, then zoom through it and fade to the page */
+#intro.go { animation: leave .5s 2.1s forwards; }
+.go .hover .door { transform: translate(-79%, 2%); }
+.go .arrive { animation: board 1.5s 1.1s cubic-bezier(.6, 0, .8, .4) forwards; }
+.go .hover { animation-play-state: paused; }
+.go .tap, .go .brand { opacity: 0; transition: opacity .4s .9s; }
+@keyframes board { to { transform: scale(15); } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #intro *, #intro.go, .ready .arrive, .go .arrive { animation: none !important; }
+  #intro.go { opacity: 0; visibility: hidden; }
+}
